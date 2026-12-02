@@ -1,5 +1,6 @@
 package com.example.test_2
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -38,7 +39,7 @@ class MainActivity : ComponentActivity() {
                 val db = DBHelper(context.applicationContext)
 
                 var licensePlate by remember { mutableStateOf("") }
-                var parkings by remember { mutableStateOf(db.read()) }
+                var parkings by remember { mutableStateOf(db.readParked()) }
 
                 Column(
                     modifier = Modifier
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
                         onClick = {
                             try {
                                 db.create(licensePlate, Clock.System.now().epochSeconds.toInt(), null, null)
-                                parkings = db.read()
+                                parkings = db.readParked()
                             } catch (e: Exception) {
                                 // TODO(vd): don't assume we fail because of the unique constraint not being satisfied
                                 Toast.makeText(
@@ -82,7 +83,12 @@ class MainActivity : ComponentActivity() {
                                         Text(it.arrivalTime.toString())
                                     }
                                     TextButton({
-                                        // TODO
+                                        startActivity(
+                                            Intent(this@MainActivity, PaymentActivity::class.java).apply {
+                                                putExtra("id", it.id)
+                                            }
+                                        ).also { parkings = db.readParked() }
+                                        parkings = db.readParked()
                                     }) { Text("depart") }
                                 }
                             }

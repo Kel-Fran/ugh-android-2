@@ -40,10 +40,12 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
     }
 
     fun uniqueParking(plate: String): Boolean {
-        readableDatabase.rawQuery("SELECT id FROM parkings where departure_time IS NULL AND plate = ? LIMIT 1", arrayOf(plate)).use {
-            while (it.moveToNext()) return true
+        readableDatabase.rawQuery(
+            "SELECT id FROM parkings where departure_time IS NULL AND plate = ? LIMIT 1",
+            arrayOf(plate)
+        ).use {
+            return it.count == 0
         }
-         return  false
     }
 
     fun create(plate: String, arrivalTime: Int, departureTime: Int?, fee: Int?) {
@@ -74,6 +76,71 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
             )
         }
         return res
+    }
+
+    fun readParked(): List<Parking> {
+        val res = mutableListOf<Parking>()
+        readableDatabase.rawQuery(
+            "SELECT id, plate, arrival_time, departure_time, fee FROM parkings WHERE departure_time IS NULL",
+            null
+        ).use {
+            while (it.moveToNext()) res.add(
+                Parking(
+                    it.getInt(it.getColumnIndexOrThrow("id")),
+                    it.getString(it.getColumnIndexOrThrow("plate")),
+                    it.getInt(it.getColumnIndexOrThrow("arrival_time")),
+                    it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                    it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
+                )
+            )
+        }
+        return res
+    }
+
+    fun readDeparted(): List<Parking> {
+        val res = mutableListOf<Parking>()
+        readableDatabase.rawQuery(
+            "SELECT id, plate, arrival_time, departure_time, fee FROM parkings WHERE departure_time IS NOT NULL",
+            null
+        ).use {
+            while (it.moveToNext()) res.add(
+                Parking(
+                    it.getInt(it.getColumnIndexOrThrow("id")),
+                    it.getString(it.getColumnIndexOrThrow("plate")),
+                    it.getInt(it.getColumnIndexOrThrow("arrival_time")),
+                    it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                    it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
+                )
+            )
+        }
+        return res
+    }
+
+    fun readOne(id: Int): Parking? {
+        readableDatabase.rawQuery(
+            "SELECT id, plate, arrival_time, departure_time, fee FROM parkings WHERE id = ?",
+            arrayOf(id.toString())
+        ).use {
+            while (it.moveToNext()) return Parking(
+                it.getInt(it.getColumnIndexOrThrow("id")),
+                it.getString(it.getColumnIndexOrThrow("plate")),
+                it.getInt(it.getColumnIndexOrThrow("arrival_time")),
+                it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
+            )
+        }
+
+        return null
+    }
+
+    fun update(id: Int, plate: String, arrivalTime: Int, departureTime: Int?, fee: Int?) {
+        require(plate.isNotBlank())
+        writableDatabase.update("parkings", ContentValues().apply {
+            put("plate", plate)
+            put("arrival_time", arrivalTime)
+            if(departureTime != null) put("departure_time", departureTime)
+            if(fee != null) put("fee", fee)
+        }, "id = ?", arrayOf(id.toString()))
     }
 
     fun delete(id: Int) {
