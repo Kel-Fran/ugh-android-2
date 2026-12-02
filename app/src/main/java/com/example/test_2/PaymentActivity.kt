@@ -26,6 +26,8 @@ class PaymentActivity : ComponentActivity() {
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("config", MODE_PRIVATE)
+        val fee = prefs.getInt("fee", 600)
         enableEdgeToEdge()
         setContent {
             val context = LocalContext.current
@@ -40,7 +42,7 @@ class PaymentActivity : ComponentActivity() {
                     val from = Instant.fromEpochMilliseconds(parking.arrivalTime.toLong())
                     val minutes = (now - from).inWholeMinutes
                     val hours = (minutes  + 59 )/ 60
-                    val price = hours * 600
+                    val price = hours * fee
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
                         Text(parking.plate)
                         Text("from $from")

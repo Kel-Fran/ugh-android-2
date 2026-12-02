@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -32,6 +34,7 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("config", MODE_PRIVATE)
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
@@ -41,11 +44,27 @@ class MainActivity : ComponentActivity() {
                 var licensePlate by remember { mutableStateOf("") }
                 var parkings by remember { mutableStateOf(db.readParked()) }
 
+                var fee by remember { mutableStateOf(prefs.getInt("fee", 600).toString()) }
+
                 Column(
                     modifier = Modifier
                         .safeDrawingPadding()
                         .padding(20.dp)
                 ) {
+                    OutlinedTextField(
+                        value = fee,
+                        onValueChange = { fee = it },
+                        label = { Text("fee") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions.Default.merge(KeyboardOptions(keyboardType = KeyboardType.Number)),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    TextButton({
+                        with (prefs.edit()) {
+                            putInt("fee", fee.toIntOrNull() ?: 600)
+                            apply()
+                        }
+                    }) { Text("set fee") }
                     OutlinedTextField(
                         value = licensePlate,
                         onValueChange = { licensePlate = it },
@@ -56,7 +75,12 @@ class MainActivity : ComponentActivity() {
                     TextButton(
                         onClick = {
                             try {
-                                db.create(licensePlate, Clock.System.now().epochSeconds.toInt(), null, null)
+                                db.create(
+                                    licensePlate,
+                                    Clock.System.now().epochSeconds.toInt(),
+                                    null,
+                                    null
+                                )
                                 parkings = db.readParked()
                             } catch (e: Exception) {
                                 // TODO(vd): don't assume we fail because of the unique constraint not being satisfied
@@ -71,7 +95,12 @@ class MainActivity : ComponentActivity() {
                     Row(Modifier.fillMaxWidth()) {
                         Text("currently parking: ${parkings.size}")
                         TextButton({
-                            // TODO
+                            startActivity(
+                                Intent(
+                                    this@MainActivity,
+                                    DepartedViewActivity::class.java
+                                )
+                            )
                         }) { Text("history") }
                     }
                     LazyColumn() {
@@ -84,7 +113,10 @@ class MainActivity : ComponentActivity() {
                                     }
                                     TextButton({
                                         startActivity(
-                                            Intent(this@MainActivity, PaymentActivity::class.java).apply {
+                                            Intent(
+                                                this@MainActivity,
+                                                PaymentActivity::class.java
+                                            ).apply {
                                                 putExtra("id", it.id)
                                             }
                                         ).also { parkings = db.readParked() }
