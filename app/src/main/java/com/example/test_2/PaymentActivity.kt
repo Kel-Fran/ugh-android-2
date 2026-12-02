@@ -39,17 +39,19 @@ class PaymentActivity : ComponentActivity() {
             // so the lsp is happy
             if (parking != null)
                 MaterialTheme {
-                    val from = Instant.fromEpochMilliseconds(parking.arrivalTime.toLong())
-                    val minutes = (now - from).inWholeMinutes
-                    val hours = (minutes  + 59 )/ 60
+                    val from = Instant.fromEpochMilliseconds(parking.arrivalTime)
+                    val milliseconds = (now - from).inWholeMilliseconds
+                    val hours = (milliseconds  + 60 * 60 * 1000 - 1)/ (60 * 60 * 1000)
                     val price = hours * fee
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
                         Text(parking.plate)
                         Text("from $from")
                         Text("to $now")
+                        Text("fee $fee")
+                        Text("total time (hours) $hours")
                         Text("price: $price")
                         TextButton({
-                            db.update(id, parking.plate, parking.arrivalTime, now.toEpochMilliseconds().toInt(), price.toInt())
+                            db.update(id, parking.plate, parking.arrivalTime, now.toEpochMilliseconds(), price.toInt())
                             finish()
                         }) { Text("pay") }
                     }

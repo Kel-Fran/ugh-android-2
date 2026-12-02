@@ -5,13 +5,14 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.getIntOrNull
+import androidx.core.database.getLongOrNull
 import kotlin.time.Instant
 
 data class Parking(
     val id: Int,
     val plate: String,
-    val arrivalTime: Int,
-    val departureTime: Int?,
+    val arrivalTime: Long,
+    val departureTime: Long?,
     val fee: Int?
 );
 
@@ -48,7 +49,7 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
         }
     }
 
-    fun create(plate: String, arrivalTime: Int, departureTime: Int?, fee: Int?) {
+    fun create(plate: String, arrivalTime: Long, departureTime: Long?, fee: Int?) {
         require(plate.isNotBlank())
         require(uniqueParking(plate))
         writableDatabase.insert("parkings", null, ContentValues().apply {
@@ -69,8 +70,8 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
                 Parking(
                     it.getInt(it.getColumnIndexOrThrow("id")),
                     it.getString(it.getColumnIndexOrThrow("plate")),
-                    it.getInt(it.getColumnIndexOrThrow("arrival_time")),
-                    it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                    it.getLong(it.getColumnIndexOrThrow("arrival_time")),
+                    it.getLongOrNull(it.getColumnIndexOrThrow("departure_time")),
                     it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
                 )
             )
@@ -88,8 +89,8 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
                 Parking(
                     it.getInt(it.getColumnIndexOrThrow("id")),
                     it.getString(it.getColumnIndexOrThrow("plate")),
-                    it.getInt(it.getColumnIndexOrThrow("arrival_time")),
-                    it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                    it.getLong(it.getColumnIndexOrThrow("arrival_time")),
+                    it.getLongOrNull(it.getColumnIndexOrThrow("departure_time")),
                     it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
                 )
             )
@@ -107,8 +108,8 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
                 Parking(
                     it.getInt(it.getColumnIndexOrThrow("id")),
                     it.getString(it.getColumnIndexOrThrow("plate")),
-                    it.getInt(it.getColumnIndexOrThrow("arrival_time")),
-                    it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                    it.getLong(it.getColumnIndexOrThrow("arrival_time")),
+                    it.getLongOrNull(it.getColumnIndexOrThrow("departure_time")),
                     it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
                 )
             )
@@ -124,8 +125,8 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
             while (it.moveToNext()) return Parking(
                 it.getInt(it.getColumnIndexOrThrow("id")),
                 it.getString(it.getColumnIndexOrThrow("plate")),
-                it.getInt(it.getColumnIndexOrThrow("arrival_time")),
-                it.getIntOrNull(it.getColumnIndexOrThrow("departure_time")),
+                it.getLong(it.getColumnIndexOrThrow("arrival_time")),
+                it.getLongOrNull(it.getColumnIndexOrThrow("departure_time")),
                 it.getIntOrNull(it.getColumnIndexOrThrow("fee")),
             )
         }
@@ -133,7 +134,7 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "parking.db", null,
         return null
     }
 
-    fun update(id: Int, plate: String, arrivalTime: Int, departureTime: Int?, fee: Int?) {
+    fun update(id: Int, plate: String, arrivalTime: Long, departureTime: Long?, fee: Int?) {
         require(plate.isNotBlank())
         writableDatabase.update("parkings", ContentValues().apply {
             put("plate", plate)

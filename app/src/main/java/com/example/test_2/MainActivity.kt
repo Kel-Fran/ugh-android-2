@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
                             try {
                                 db.create(
                                     licensePlate,
-                                    Clock.System.now().epochSeconds.toInt(),
+                                    Clock.System.now().toEpochMilliseconds(),
                                     null,
                                     null
                                 )
